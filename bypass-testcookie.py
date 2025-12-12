@@ -42,6 +42,14 @@ class BypassTestCookie:
             logging.error("Is required to use mitm in reverse proxy mode for this addon to work")
             ctx.master.shutdown()
 
+    def load(self, loader):
+        loader.add_option(
+            name="use_method_override",
+            typespec=bool,
+            default=False,
+            help="Convert requests that are not POST, HEAD, or GET into POST requests with the x-http-method-override header",
+        )
+
     def request(self, flow: http.HTTPFlow):
         # Cookie is the absolute vital header required for this to work
         flow.request.headers["Cookie"] = self.cookie + (
@@ -74,7 +82,7 @@ class BypassTestCookie:
 
 
         # Use x-http-method-override if it is an uncommon method
-        if flow.request.method not in ["POST", "GET", "HEAD"]:
+        if ctx.options.use_method_override and flow.request.method not in ["POST", "GET", "HEAD"]:
             flow.request.headers["x-http-method-override"] = flow.request.method
             flow.request.method = "POST"
 
