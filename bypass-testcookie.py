@@ -38,8 +38,15 @@ class BypassTestCookie:
 
     def response(self, flow: http.HTTPFlow):
         if flow.response and "Content-Type" in flow.response.headers and flow.response.headers["Content-Type"] == "text/html":
-            hashes = re.findall(r'([a-f0-9]{32})', flow.response.text)
-            cookie_name = re.findall(r'document.cookie="([^=]+)=', flow.response.text)
+            if flow.request.method.lower() == "head":
+                verify_html = requests.request("get", self.baseurl, verify = False, headers = flow.request.headers)
+                text_content: str = verify_html.text
+            else:
+                text_content: str = flow.response.text
+
+            hashes = re.findall(r'toNumbers."([a-f0-9]{32})"', text_content)
+            cookie_name = re.findall(r'document.cookie="([^=]+)=', text_content)
+
             if len(hashes) == 3 and len(cookie_name) == 1:
                 cipher = AES.new(bytes.fromhex(hashes[0]), AES.MODE_CBC, iv = bytes.fromhex(hashes[1]))
                 result = cipher.decrypt(bytes.fromhex(hashes[2]))
