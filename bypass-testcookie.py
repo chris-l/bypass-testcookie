@@ -5,7 +5,6 @@ This addon generates the test cookie, and adds it to every request, along with o
 """
 from mitmproxy import ctx, http
 from Crypto.Cipher import AES
-from datetime import datetime, timedelta
 import codecs
 import logging
 import os
@@ -93,10 +92,12 @@ class BypassTestCookie:
             flow.request.headers["Sec-Fetch-Site"] = "none"
         if "Sec-Fetch-User" not in flow.request.headers:
             flow.request.headers["Sec-Fetch-User"] = "?1"
-        if "Pragma" not in flow.request.headers:
-            flow.request.headers["Pragma"] = "no-cache"
         if "Cache-Control" not in flow.request.headers:
             flow.request.headers["Cache-Control"] = "no-cache"
+        if "Origin" not in flow.request.headers:
+            flow.request.headers["Origin"] = self.baseurl.rstrip("/")
+        if "Upgrade-Insecure-Requests" not in flow.request.headers:
+            flow.request.headers["Upgrade-Insecure-Requests"] = "1"
 
 
         # Use x-http-method-override if it is an uncommon method
