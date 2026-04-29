@@ -76,28 +76,23 @@ class BypassTestCookie:
         # Set User Agent
         flow.request.headers["User-Agent"] = self.user_agent
 
-        # Set the Referer to the baseurl, so it looks more natural
-        flow.request.headers["Referer"] = self.baseurl
-
         # Set these headers only if they are not already present. APIs are not supposed to use these anyway
-        if "Accept-Language" not in flow.request.headers:
-            flow.request.headers["Accept-Language"] = "en-US,en;q=0.5"
-        if "DNT" not in flow.request.headers:
-            flow.request.headers["DNT"] = "1"
-        if "Sec-Fetch-Dest" not in flow.request.headers:
-            flow.request.headers["Sec-Fetch-Dest"] = "document"
-        if "Sec-Fetch-Mode" not in flow.request.headers:
-            flow.request.headers["Sec-Fetch-Mode"] = "navigate"
-        if "Sec-Fetch-Site" not in flow.request.headers:
-            flow.request.headers["Sec-Fetch-Site"] = "none"
-        if "Sec-Fetch-User" not in flow.request.headers:
-            flow.request.headers["Sec-Fetch-User"] = "?1"
-        if "Cache-Control" not in flow.request.headers:
-            flow.request.headers["Cache-Control"] = "no-cache"
-        if "Origin" not in flow.request.headers:
-            flow.request.headers["Origin"] = self.baseurl.rstrip("/")
-        if "Upgrade-Insecure-Requests" not in flow.request.headers:
-            flow.request.headers["Upgrade-Insecure-Requests"] = "1"
+        extra_headers = {
+            "Accept-Language": "en-US,en;q=0.5",
+            "DNT": "1",
+            "Sec-Fetch-Dest": "document",
+            "Sec-Fetch-Mode": "navigate",
+            "Sec-Fetch-Site": "none",
+            "Sec-Fetch-User": "?1",
+            "Cache-Control": "no-cache",
+            "Referer": self.baseurl,
+            "Origin": self.baseurl.rstrip("/"),
+            "Upgrade-Insecure-Requests": "1"
+        }
+
+        for header, value in extra_headers.items():
+            if header not in flow.request.headers:
+                flow.request.headers[header] = value
 
 
         # Use x-http-method-override if it is an uncommon method
