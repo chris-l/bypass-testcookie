@@ -49,11 +49,9 @@ class BypassTestCookie:
             if len(hashes) == 3 and len(cookie_name) == 1:
                 cipher = AES.new(bytes.fromhex(hashes[0]), AES.MODE_CBC, iv = bytes.fromhex(hashes[1]))
                 result = cipher.decrypt(bytes.fromhex(hashes[2]))
-                self.cookie: str = cookie_name[0] + '=' + codecs.getencoder('hex_codec')(result)[0].decode("ascii")
-                logging.info("Cookie generated: " + self.cookie)
-                flow.request.headers["Cookie"] = self.cookie + (
-                        "; " + self.originalCookie if self.originalCookie != "" else ""
-                    )
+                self.cookie: str = cookie_name[0] + '=' + codecs.encode(result, 'hex').decode("ascii")
+                logging.info(f"Cookie generated: {self.cookie}")
+                flow.request.headers["Cookie"] = f"{self.cookie}; {self.original_cookie}" if self.original_cookie else self.cookie
                 html = requests.request(flow.request.method.lower(), flow.request.url, verify = False, headers = flow.request.headers)
                 flow.response.content = html.content
                 flow.response.status_code = html.status_code
@@ -67,11 +65,9 @@ class BypassTestCookie:
                 ctx.master.shutdown()
 
     def request(self, flow: http.HTTPFlow):
-        self.originalCookie = flow.request.headers["Cookie"] if "Cookie" in flow.request.headers else ""
+        self.original_cookie = flow.request.headers.get("Cookie", "")
         # Cookie is the absolute vital header required for this to work
-        flow.request.headers["Cookie"] = self.cookie + (
-                "; " + self.originalCookie if self.originalCookie != "" else ""
-            )
+        flow.request.headers["Cookie"] = f"{self.cookie}; {self.original_cookie}" if self.original_cookie else self.cookie
 
         # Set User Agent
         flow.request.headers["User-Agent"] = self.user_agent
