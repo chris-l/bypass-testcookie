@@ -46,17 +46,26 @@ class BypassTestCookie:
             hashes = re.findall(r'toNumbers."([a-f0-9]{32})"', text_content)
             cookie_name = re.findall(r'document.cookie="([^=]+)=', text_content)
 
+            # The returned document contains the hashes for creating the cookie
             if len(hashes) == 3 and len(cookie_name) == 1:
+
+                # Create the cookie
                 cipher = AES.new(bytes.fromhex(hashes[0]), AES.MODE_CBC, iv = bytes.fromhex(hashes[1]))
                 result = cipher.decrypt(bytes.fromhex(hashes[2]))
                 self.cookie: str = cookie_name[0] + '=' + codecs.encode(result, 'hex').decode("ascii")
                 logging.info(f"Cookie generated: {self.cookie}")
+
+                # Repeat the request, but now with the cookie
                 flow.request.headers["Cookie"] = f"{self.cookie}; {self.original_cookie}" if self.original_cookie else self.cookie
                 html = requests.request(flow.request.method.lower(), flow.request.url, verify = False, headers = flow.request.headers)
+
+                # Send the output as the response
                 flow.response.content = html.content
                 flow.response.status_code = html.status_code
                 for key in html.headers:
                     flow.response.headers[key] = html.headers[key]
+
+            # The returned document doesn't contain the hashes AND self.cookie doesn't exist
             elif self.cookie == "":
                 err = "The hashes are not present. Is this url protected by testcookie-nginx-module?"
                 logging.error(err)
