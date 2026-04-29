@@ -17,8 +17,9 @@ class BypassTestCookie:
 
     def __init__(self):
         # Its important to use an User-Agent actually used by web browsers
-        self.user_agent: str = os.environ["USER_AGENT"] if "USER_AGENT" in os.environ\
-                else "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36"
+        self.user_agent: str = os.getenv("USER_AGENT",
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36"
+        )
 
         if hasattr(ctx.options, "mode")\
                 and len(ctx.options.mode) > 0 and "reverse:" in ctx.options.mode[0]:
