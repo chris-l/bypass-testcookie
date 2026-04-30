@@ -37,7 +37,7 @@ class BypassTestCookie:
         )
 
     def response(self, flow: http.HTTPFlow):
-        if flow.response and "Content-Type" in flow.response.headers and flow.response.headers["Content-Type"] == "text/html":
+        if flow.response and "Content-Type" in flow.response.headers and flow.response.headers["Content-Type"][:9] == "text/html":
             if flow.request.method.lower() == "head":
                 verify_html = requests.request("get", self.baseurl, verify = False, headers = flow.request.headers)
                 text_content: str = verify_html.text
@@ -57,7 +57,7 @@ class BypassTestCookie:
                 logging.info(f"Cookie generated: {self.cookie}")
 
                 # Repeat the request, but now with the cookie
-                flow.request.headers["Cookie"] = f"{self.cookie}; {self.original_cookie}" if self.original_cookie else self.cookie
+                self.request(flow)
                 html = requests.request(flow.request.method.lower(), flow.request.url, verify = False, headers = flow.request.headers)
 
                 # Send the output as the response
@@ -75,9 +75,10 @@ class BypassTestCookie:
                 ctx.master.shutdown()
 
     def request(self, flow: http.HTTPFlow):
-        self.original_cookie = flow.request.headers.get("Cookie", "")
+        original_cookie = flow.request.headers.get("Cookie", "")
         # Cookie is the absolute vital header required for this to work
-        flow.request.headers["Cookie"] = f"{self.cookie}; {self.original_cookie}" if self.original_cookie else self.cookie
+        if self.cookie:
+            flow.request.headers["Cookie"] = f"{self.cookie}; {original_cookie}" if original_cookie else self.cookie
 
         # Set User Agent
         flow.request.headers["User-Agent"] = self.user_agent
