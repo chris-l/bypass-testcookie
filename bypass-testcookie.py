@@ -6,6 +6,7 @@ This addon generates the test cookie, and adds it to every request, along with o
 from mitmproxy import ctx, http
 from Crypto.Cipher import AES
 import codecs
+import json
 import logging
 import os
 import re
@@ -17,9 +18,17 @@ class BypassTestCookie:
 
     def __init__(self):
         # Its important to use an User-Agent actually used by web browsers
-        self.user_agent: str = os.getenv("USER_AGENT",
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36"
-        )
+        self.user_agent: str = os.getenv("USER_AGENT", "")
+
+        if (self.user_agent == ""):
+            try:
+                res = requests.get("https://raw.githubusercontent.com/microlinkhq/top-user-agents/master/src/desktop.json")
+                res.raise_for_status()
+                user_agents = json.loads(res.text)
+                self.user_agent: str = user_agents[0]
+            except:
+                self.user_agent: str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36"
+
         logging.info(f"User-Agent: {self.user_agent}")
 
         if hasattr(ctx.options, "mode")\
