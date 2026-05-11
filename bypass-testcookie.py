@@ -20,6 +20,7 @@ class BypassTestCookie:
         self.user_agent: str = os.getenv("USER_AGENT",
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36"
         )
+        logging.info(f"User-Agent: {self.user_agent}")
 
         if hasattr(ctx.options, "mode")\
                 and len(ctx.options.mode) > 0 and "reverse:" in ctx.options.mode[0]:
