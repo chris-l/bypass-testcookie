@@ -49,6 +49,8 @@ class BypassTestCookie:
     def response(self, flow: http.HTTPFlow):
         if flow.response and "Content-Type" in flow.response.headers and flow.response.headers["Content-Type"][:9] == "text/html":
             if flow.request.method.lower() == "head":
+                if self.cookie:
+                    return
                 verify_html = requests.request("get", self.baseurl, verify = False, headers = flow.request.headers)
                 text_content: str = verify_html.text
             else:
